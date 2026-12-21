@@ -1,10 +1,14 @@
 package io.jenkins.tools.pluginmodernizer.cli.options;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.jenkins.tools.pluginmodernizer.cli.command.BuildMetadataCommand;
+import io.jenkins.tools.pluginmodernizer.cli.command.DryRunCommand;
+import io.jenkins.tools.pluginmodernizer.cli.command.RunCommand;
 import io.jenkins.tools.pluginmodernizer.core.config.Config;
 import io.jenkins.tools.pluginmodernizer.core.model.ModernizerException;
 import io.jenkins.tools.pluginmodernizer.core.model.Plugin;
@@ -89,6 +93,16 @@ public class PluginOptionsTest {
         assertEquals(
                 List.of("api-plugin", "ui"),
                 parse("--maintained-by", "--label", "api-plugin, ui").getPluginLabels());
+    }
+
+    @Test
+    public void testMaintainerCanBeCombinedWithLabelsAcrossCommands() {
+        assertDoesNotThrow(() -> new CommandLine(new RunCommand())
+                .parseArgs("--maintained-by", "--label", "api-plugin", "--recipe", "AddCodeOwner"));
+        assertDoesNotThrow(() -> new CommandLine(new DryRunCommand())
+                .parseArgs("--maintained-by", "--label", "api-plugin", "--recipe", "AddCodeOwner"));
+        assertDoesNotThrow(() -> new CommandLine(new BuildMetadataCommand())
+                .parseArgs("--maintained-by", "--label", "api-plugin"));
     }
 
     @Test
