@@ -206,11 +206,51 @@ git config commit.gpgsign true
 - `build-metadata / fetch-metadata`: Collect metadata for the given plugin and have them on the local cache
 - `recipes`: List available recipes
 
-# Auto completion
+# Shell Completion
+
+The Plugin Modernizer CLI uses [Picocli](https://picocli.info/autocomplete.html) to generate
+shell completion for **Bash** and **Zsh**. Completion includes available subcommands and
+options, and suggests values for supported argument types (for example, file and directory
+paths or enum options).
+
+### Bash
+
+Enable completion in the current shell session:
 
 ```shell
 source <(plugin-modernizer generate-completion)
 ```
+
+To enable it in new Bash sessions, add the same command to `~/.bashrc`, then reload the
+configuration:
+
+```shell
+echo 'source <(plugin-modernizer generate-completion)' >> ~/.bashrc
+source ~/.bashrc
+```
+
+### Zsh
+
+Enable completion in the current shell session:
+
+```shell
+source <(plugin-modernizer generate-completion)
+```
+
+To enable it in new Zsh sessions, add the command to `~/.zshrc`, then reload the
+configuration:
+
+```shell
+echo 'source <(plugin-modernizer generate-completion)' >> ~/.zshrc
+source ~/.zshrc
+```
+
+The generated Picocli script configures the Bash-completion compatibility functions needed
+by Zsh. If completion is not available, make sure Zsh completion initialization is enabled
+in your configuration.
+
+After setup, press `Tab` to complete CLI subcommands and options, such as
+`plugin-modernizer dr<Tab>` or `plugin-modernizer run --<Tab>`.
 
 ## Global option
 
