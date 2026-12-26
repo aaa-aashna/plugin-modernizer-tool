@@ -20,6 +20,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Stack;
+
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -47,10 +48,12 @@ public class StatusCommand implements ICommand {
 
     private static final Logger LOG = LoggerFactory.getLogger(StatusCommand.class);
 
+
     /**
      * Maximum number of plugin status lookups to run at once.
      */
     static final int STATUS_CONCURRENCY = 5;
+
 
     @CommandLine.Spec
     private CommandLine.Model.CommandSpec spec;
@@ -122,6 +125,7 @@ public class StatusCommand implements ICommand {
         return statuses.stream().allMatch(status -> status.errors().isEmpty()) ? 0 : 1;
     }
 
+
     /**
      * Fetch plugin statuses using a bounded pool while retaining the input order.
      *
@@ -188,6 +192,7 @@ public class StatusCommand implements ICommand {
                 List.of("Status lookup: " + message),
                 List.of());
     }
+
 
     public static class JsonOutput implements CommandLine.IParameterPreprocessor {
         @Override
