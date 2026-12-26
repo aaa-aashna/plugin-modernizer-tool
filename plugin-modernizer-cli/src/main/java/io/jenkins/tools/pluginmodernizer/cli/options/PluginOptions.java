@@ -73,6 +73,14 @@ public final class PluginOptions implements IOption {
                     "Process the plugins of a maintainer. With a Jenkins account ID, or PLUGIN_MODERNIZER_MAINTAINER, the plugins listing it as developer in the update center. Otherwise the plugins whose repository the user of the GitHub token can push to.")
     private String maintainedBy;
 
+    /** Plugin short names to exclude from bulk processing. */
+    @CommandLine.Option(
+            names = {"--exclude-plugins"},
+            split = ",",
+            paramLabel = "<plugin-names>",
+            description = "Plugin short names to exclude from bulk processing, separated by commas.")
+    private List<String> excludedPlugins;
+
     /**
      * Keep only the plugins with one of these labels
      */
@@ -86,6 +94,9 @@ public final class PluginOptions implements IOption {
 
     @Override
     public void config(Config.Builder builder) {
+        builder.withExcludedPlugins(excludedPlugins == null
+                ? List.of()
+                : excludedPlugins.stream().map(String::strip).filter(name -> !name.isEmpty()).distinct().toList());
         builder.withPluginLabels(
                 labels == null ? List.of() : labels.stream().map(String::strip).toList());
         if (maintainedBy != null) {
