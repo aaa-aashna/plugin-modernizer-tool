@@ -92,6 +92,13 @@ public class PluginOptionsTest {
     }
 
     @Test
+    public void testExcludePluginsCanBeRepeated() {
+        Config config = parse(
+                "--maintained-by", "--exclude-plugins", "git", "--exclude-plugins", "workflow-job");
+        assertEquals(List.of("git", "workflow-job"), config.getExcludedPlugins());
+    }
+
+    @Test
     public void testExcludePluginsCanBeUsedWithExplicitPlugins() {
         Config config = parse("--plugins", "git,credentials", "--exclude-plugins", "git");
         assertEquals(List.of("git", "credentials"), config.getPlugins().stream().map(Plugin::getName).toList());
