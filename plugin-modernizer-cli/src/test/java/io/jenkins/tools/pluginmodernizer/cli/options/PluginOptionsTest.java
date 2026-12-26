@@ -92,6 +92,26 @@ public class PluginOptionsTest {
     }
 
     @Test
+    public void testExcludePluginsAcceptsOneOrMultipleNames() {
+        Config config = parse("--maintained-by", "--exclude-plugins", "git, workflow-job,git");
+        assertEquals(List.of("git", "workflow-job"), config.getExcludedPlugins());
+    }
+
+    @Test
+    public void testExcludePluginsCanBeCombinedWithLabelsAndMaintainer() {
+        Config config = parse(
+                "--maintained-by", "alice", "--label", "api-plugin, ui", "--exclude-plugins", "git,workflow-job");
+        assertEquals("alice", config.getMaintainer());
+        assertEquals(List.of("api-plugin", "ui"), config.getPluginLabels());
+        assertEquals(List.of("git", "workflow-job"), config.getExcludedPlugins());
+    }
+
+    @Test
+    public void testExcludePluginsDefaultsToEmpty() {
+        assertEquals(List.of(), parse("--maintained-by").getExcludedPlugins());
+    }
+
+    @Test
     public void testMaintainedByExcludesPluginList() {
         assertThrows(ModernizerException.class, () -> parse("--maintained-by", "--plugins", "git"));
     }
