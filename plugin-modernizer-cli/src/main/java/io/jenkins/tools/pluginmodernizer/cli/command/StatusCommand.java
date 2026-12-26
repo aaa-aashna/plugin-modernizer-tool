@@ -6,6 +6,7 @@ import io.jenkins.tools.pluginmodernizer.cli.VersionProvider;
 import io.jenkins.tools.pluginmodernizer.cli.options.EnvOptions;
 import io.jenkins.tools.pluginmodernizer.cli.options.GitHubOptions;
 import io.jenkins.tools.pluginmodernizer.cli.options.GlobalOptions;
+import io.jenkins.tools.pluginmodernizer.cli.options.PluginLabelOptions;
 import io.jenkins.tools.pluginmodernizer.cli.options.PluginOptions;
 import io.jenkins.tools.pluginmodernizer.core.config.Config;
 import io.jenkins.tools.pluginmodernizer.core.config.Settings;
@@ -17,6 +18,12 @@ import io.jenkins.tools.pluginmodernizer.core.utils.JsonUtils;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.Stack;
+import java.util.logging.Handler;
+import java.util.logging.LogManager;
+import org.jboss.logmanager.ExtHandler;
+import org.jboss.logmanager.handlers.ConsoleHandler;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import picocli.CommandLine;
@@ -28,14 +35,26 @@ import picocli.CommandLine;
         name = "status",
         mixinStandardHelpOptions = true,
         versionProvider = VersionProvider.class,
+        preprocessor = StatusCommand.JsonOutput.class,
         description = "Show the health score and the open pull requests of plugins")
 @SuppressFBWarnings(value = "CRLF_INJECTION_LOGS", justification = "report lines from trusted services")
 public class StatusCommand implements ICommand {
 
     private static final Logger LOG = LoggerFactory.getLogger(StatusCommand.class);
 
+    @CommandLine.Spec
+    private CommandLine.Model.CommandSpec spec;
+
     @CommandLine.ArgGroup(exclusive = false, multiplicity = "1")
-    private PluginOptions pluginOptions;
+    private Selection selection;
+
+    static class Selection {
+        @CommandLine.ArgGroup(exclusive = false)
+        PluginOptions plugins = new PluginOptions();
+
+        @CommandLine.ArgGroup
+        PluginLabelOptions labels = new PluginLabelOptions();
+    }
 
     @CommandLine.Option(
             names = {"--json"},
@@ -61,7 +80,8 @@ public class StatusCommand implements ICommand {
         options.config(builder);
         envOptions.config(builder);
         githubOptions.config(builder);
-        pluginOptions.config(builder);
+        selection.plugins.config(builder);
+        selection.labels.config(builder);
         return builder.withRecipe(Settings.FETCH_METADATA_RECIPE)
                 .withDryRun(true)
                 .build();
@@ -82,7 +102,7 @@ public class StatusCommand implements ICommand {
             statuses.add(modernizer.getStatus(plugin, !summary));
         }
         if (json) {
-            LOG.info(JsonUtils.toJson(statuses));
+            spec.commandLine().getOut().println(JsonUtils.toJson(statuses));
         } else if (summary) {
             StatusReport.summary(statuses).forEach(LOG::info);
         } else {
@@ -92,5 +112,30 @@ public class StatusCommand implements ICommand {
             }
         }
         return statuses.stream().allMatch(status -> status.errors().isEmpty()) ? 0 : 1;
+    }
+
+    public static class JsonOutput implements CommandLine.IParameterPreprocessor {
+        @Override
+        public boolean preprocess(
+                Stack<String> args,
+                CommandLine.Model.CommandSpec commandSpec,
+                CommandLine.Model.ArgSpec argSpec,
+                Map<String, Object> info) {
+            // Redirect before parsing because option converters can also log messages.
+            if (args.stream().anyMatch(arg -> arg.equals("--json") || arg.equalsIgnoreCase("--json=true"))) {
+                redirectConsoleLogs(LogManager.getLogManager().getLogger("").getHandlers());
+            }
+            return false;
+        }
+
+        private static void redirectConsoleLogs(Handler[] handlers) {
+            for (Handler handler : handlers) {
+                if (handler instanceof ConsoleHandler console) {
+                    console.setTarget(ConsoleHandler.Target.SYSTEM_ERR);
+                } else if (handler instanceof ExtHandler ext) {
+                    redirectConsoleLogs(ext.getHandlers());
+                }
+            }
+        }
     }
 }

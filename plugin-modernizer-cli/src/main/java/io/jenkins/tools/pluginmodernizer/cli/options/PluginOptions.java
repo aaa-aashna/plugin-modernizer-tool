@@ -13,7 +13,7 @@ import org.slf4j.LoggerFactory;
 import picocli.CommandLine;
 
 /**
- * Plugin option that are mutually exclusive.
+ * Plugin selection options.
  */
 public final class PluginOptions implements IOption {
 
@@ -99,6 +99,10 @@ public final class PluginOptions implements IOption {
                 : excludedPlugins.stream().map(String::strip).filter(name -> !name.isEmpty()).distinct().toList());
         builder.withPluginLabels(
                 labels == null ? List.of() : labels.stream().map(String::strip).toList());
+
+    @Override
+    public void config(Config.Builder builder) {
+
         if (maintainedBy != null) {
             if (topPluginsCount > 0
                     || (plugins != null && !plugins.isEmpty())
