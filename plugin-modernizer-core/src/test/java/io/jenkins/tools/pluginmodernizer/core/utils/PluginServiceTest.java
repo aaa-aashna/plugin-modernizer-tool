@@ -5,10 +5,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.doReturn;
 
-import com.github.tomakehurst.wiremock.WireMockServer;
 import com.github.tomakehurst.wiremock.client.WireMock;
+import com.github.tomakehurst.wiremock.junit5.WireMockExtension;
 import com.github.tomakehurst.wiremock.junit5.WireMockRuntimeInfo;
-import com.github.tomakehurst.wiremock.junit5.WireMockTest;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonParser;
 import com.google.inject.Guice;
@@ -40,7 +39,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 @ExtendWith({MockitoExtension.class})
 @Execution(ExecutionMode.CONCURRENT)
-@WireMockTest
 class PluginServiceTest {
 
     @TempDir
@@ -217,6 +215,7 @@ class PluginServiceTest {
     }
 
     @Test
+    @ExtendWith(WireMockExtension.class)
     public void shouldDownloadPluginVersionDataUpdateCenterData(WireMockRuntimeInfo wmRuntimeInfo) throws Exception {
 
         WireMock wireMock = wmRuntimeInfo.getWireMock();
@@ -297,12 +296,11 @@ class PluginServiceTest {
     }
 
     @Test
-    public void shouldDownloadPluginVersionDataPluginHealthScore() throws Exception {
+    @ExtendWith(WireMockExtension.class)
+    public void shouldDownloadPluginVersionDataPluginHealthScore(WireMockRuntimeInfo wmRuntimeInfo) throws Exception {
 
-        WireMockServer server = new WireMockServer();
-        server.start();
-        int portNumber = server.getOptions().portNumber();
-        WireMock wireMock = new WireMock(server.getOptions().portNumber());
+        WireMock wireMock = wmRuntimeInfo.getWireMock();
+        int portNumber = wmRuntimeInfo.getHttpPort();
 
         CacheManager cacheManager = Mockito.mock(CacheManager.class);
         Path cacheRoot = Mockito.mock(Path.class);
@@ -324,6 +322,7 @@ class PluginServiceTest {
     }
 
     @Test
+    @ExtendWith(WireMockExtension.class)
     public void shouldDownloadPluginInstallationsData(WireMockRuntimeInfo wmRuntimeInfo) throws Exception {
 
         WireMock wireMock = wmRuntimeInfo.getWireMock();
